@@ -64,37 +64,3 @@ export async function generateChatResponse(request: ChatRequest) {
   }
 }
 
-export async function* streamChatResponse(request: ChatRequest) {
-  const response = await generateChatResponse({ ...request, stream: true });
-
-  if (!response) return;
-
-  // Handle different streaming formats
-  if (request.provider === "GEMINI") {
-    const stream = response as any;
-    for await (const chunk of stream) {
-      const text = chunk.text();
-      if (text) yield text;
-    }
-  } else if (request.provider === "MISTRAL") {
-    const stream = response as any;
-    for await (const chunk of stream) {
-      const delta = chunk.data?.choices?.[0]?.delta?.content;
-      if (delta) yield delta;
-    }
-  } else if (request.provider === "CLAUDE") {
-    const stream = response as any;
-    for await (const chunk of stream) {
-      if (chunk.type === "content_block_delta") {
-        yield chunk.delta.text;
-      }
-    }
-  } else {
-    // OpenAI-compatible streaming (OpenAI, DeepSeek, Groq)
-    const stream = response as any;
-    for await (const chunk of stream) {
-      const delta = chunk.choices?.[0]?.delta?.content;
-      if (delta) yield delta;
-    }
-  }
-}

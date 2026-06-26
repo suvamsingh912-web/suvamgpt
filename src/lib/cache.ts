@@ -39,14 +39,17 @@ async function initRedis() {
     if (url.startsWith("redis://") || url.startsWith("rediss://")) {
       const { default: IORedis } = await import("ioredis");
       const client = new IORedis(url, {
-        maxRetriesPerRequest: 3,
+        maxRetriesPerRequest: 1,
         retryStrategy(times) {
-          if (times > 3) return null;
-          return Math.min(times * 200, 2000);
+          if (times > 2) return null;
+          return Math.min(times * 100, 1000);
         },
         lazyConnect: true,
       });
-      await client.connect().catch(() => null);
+      // Squelch connection errors — Redis is optional
+      client.on("error", () => {});
+      const connected = await client.connect().then(() => true).catch(() => false);
+      if (!connected) return null;
       return {
         get: async (key: string) => client.get(key),
         set: async (key: string, value: string, ttlSeconds: number) => {

@@ -193,15 +193,20 @@ export default function ChatPage() {
               try {
                 const parsed = JSON.parse(data);
                 if (parsed.error) {
-                  // Server sent an error during streaming
+                  // Server sent an error during streaming — stop the stream and show it
                   throw new Error(parsed.error);
                 }
                 const text = parsed.content || "";
                 fullContent += text;
                 setStreamingContent(fullContent);
                 streamingContentRef.current = fullContent;
-              } catch {
-                // Skip malformed data
+              } catch (err) {
+                // Only swallow JSON parse errors (malformed SSE data)
+                if (err instanceof SyntaxError) {
+                  continue;
+                }
+                // Re-throw real errors (streaming/providers errors)
+                throw err;
               }
             }
           }

@@ -191,6 +191,8 @@ export function ChatInput({
           onKeyDown={handleKeyDown}
           placeholder={webSearch ? "Ask with web search..." : "Type a message..."}
           rows={1}
+          id="chat-input"
+          name="chat-input"
           className="flex-1 bg-transparent text-white placeholder-gray-500 outline-none resize-none max-h-40 py-1.5 text-sm"
         />
 

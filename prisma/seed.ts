@@ -14,7 +14,7 @@ async function main() {
   const adminPassword = await bcrypt.hash("admin123!", 12);
   const admin = await prisma.user.upsert({
     where: { email: "admin@suvamgpt.com" },
-    update: {},
+    update: { passwordHash: adminPassword },
     create: {
       name: "Admin",
       email: "admin@suvamgpt.com",
@@ -30,7 +30,7 @@ async function main() {
   const demoPassword = await bcrypt.hash("demo123!", 12);
   const demo = await prisma.user.upsert({
     where: { email: "demo@suvamgpt.com" },
-    update: {},
+    update: { passwordHash: demoPassword },
     create: {
       name: "Demo User",
       email: "demo@suvamgpt.com",
@@ -83,8 +83,10 @@ async function main() {
   console.log("Created sample agent");
 
   // Create sample memories
-  await prisma.memory.create({
-    data: {
+  await prisma.memory.upsert({
+    where: { userId_key: { userId: demo.id, key: "user_name" } },
+    update: { value: "Demo User" },
+    create: {
       userId: demo.id,
       key: "user_name",
       value: "Demo User",

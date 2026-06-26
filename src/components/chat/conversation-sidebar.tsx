@@ -43,8 +43,6 @@ export function ConversationSidebar({ open, onClose }: ConversationSidebarProps)
     updatedAt: c.updatedAt.toString(),
   }));
 
-  const isLoading = storeConversations.length === 0;
-
   const filteredConversations = conversations.filter((c) =>
     c.title.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -103,11 +101,7 @@ export function ConversationSidebar({ open, onClose }: ConversationSidebarProps)
 
             {/* Conversations List */}
             <div className="flex-1 overflow-y-auto p-2">
-              {isLoading ? (
-                <div className="flex justify-center py-8">
-                  <div className="w-5 h-5 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
-                </div>
-              ) : filteredConversations.length === 0 ? (
+              {filteredConversations.length === 0 ? (
                 <div className="text-center py-12">
                   <MessageSquare className="w-10 h-10 text-gray-600 mx-auto mb-3" />
                   {searchQuery ? (

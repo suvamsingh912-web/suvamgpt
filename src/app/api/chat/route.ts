@@ -109,8 +109,13 @@ export async function POST(req: Request) {
               case "GEMINI": {
                 const genAIStream = aiResponse as any;
                 for await (const chunk of genAIStream) {
-                  const text = chunk.text?.();
-                  if (text) yield text;
+                  try {
+                    const text = typeof chunk.text === "function" ? chunk.text() : chunk.text;
+                    if (text) yield text;
+                  } catch {
+                    // Some Gemini stream chunks may throw (e.g. safety blocks) — skip
+                    continue;
+                  }
                 }
                 break;
               }
